@@ -77,6 +77,7 @@ unsafe fn handle_npad_states(
             return ret;
         }
 
+        // 対戦からCSSへ戻った直後の自動復元トリガー
         if NEEDS_RESTORE[port].load(Ordering::Relaxed) {
             let target = SAVED_COLORS[port].load(Ordering::Relaxed);
             if target != 255 && target > 0 {
@@ -85,16 +86,14 @@ unsafe fn handle_npad_states(
             NEEDS_RESTORE[port].store(false, Ordering::Relaxed);
         }
 
-        if (just_pressed & NpadButton::ZR.bits()) != 0 {
+        // GCコンのZボタン（ZR または ZL）を押した瞬間 → +8個進む（16パルス）
+        let z_or_zr_zl = NpadButton::ZR.bits() | NpadButton::ZL.bits();
+        if (just_pressed & z_or_zr_zl) != 0 {
             let cur = AUTO_R_PULSES[port].load(Ordering::Relaxed);
             AUTO_R_PULSES[port].store(cur.saturating_add(16), Ordering::Relaxed);
         }
 
-        if (just_pressed & NpadButton::ZL.bits()) != 0 {
-            let cur = AUTO_L_PULSES[port].load(Ordering::Relaxed);
-            AUTO_L_PULSES[port].store(cur.saturating_add(16), Ordering::Relaxed);
-        }
-
+        // Rパルス消化処理
         let r_rem = AUTO_R_PULSES[port].load(Ordering::Relaxed);
         if r_rem > 0 {
             let target = SAVED_COLORS[port].load(Ordering::Relaxed);
@@ -107,6 +106,7 @@ unsafe fn handle_npad_states(
             AUTO_R_PULSES[port].store(r_rem - 1, Ordering::Relaxed);
         }
 
+        // Lパルス消化処理（予備）
         let l_rem = AUTO_L_PULSES[port].load(Ordering::Relaxed);
         if l_rem > 0 {
             if l_rem % 2 == 0 {
@@ -123,7 +123,7 @@ unsafe fn handle_npad_states(
 
 #[skyline::main(name = "css_color_helper")]
 pub fn main() {
-    println!("[css_color_helper] Loaded for SSBU 13.0.5!");
+    println!("[css_color_helper] Loaded for SSBU 13.0.5 (GC Z-button supported)!");
     install_agent_frame_callbacks!(save_fighter_color_callback);
     skyline::install_hook!(handle_npad_states);
 }
