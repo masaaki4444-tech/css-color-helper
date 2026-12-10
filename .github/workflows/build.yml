@@ -20,7 +20,7 @@ jobs:
           components: rust-src
 
       - name: Install cargo-skyline
-        run: cargo install --git https://github.com
+        run: cargo install cargo-skyline
 
       - name: Build NRO plugin
         run: yes | cargo skyline build --release
