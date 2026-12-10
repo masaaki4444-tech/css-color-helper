@@ -1,0 +1,30 @@
+name: Build Skyline NRO
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust nightly
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src
+
+      - name: Install cargo-skyline
+        run: cargo install cargo-skyline
+
+      - name: Build NRO plugin
+        run: cargo skyline build --release
+
+      - name: Upload NRO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libcss_color_helper
+          path: target/aarch64-skyline-switch/release/*.nro
