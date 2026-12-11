@@ -8,8 +8,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 skyline = "0.2.0"
-smash = { git = "https://github.com", branch = "main" }
-smashline = { git = "https://github.com", branch = "main" }
+smash = { git = "https://github.com/blu-dev/skyline-smash.git", branch = "main" }
+smashline = { git = "https://github.com/blu-dev/smashline.git", branch = "main" }
 ninput = "0.2.0"
 
 [profile.release]
