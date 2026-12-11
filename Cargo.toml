@@ -10,7 +10,7 @@ crate-type = ["cdylib"]
 skyline = { git = "https://github.com/ultimate-research/skyline-rs" }
 skyline_smash = { git = "https://github.com/ultimate-research/skyline-smash", features = ["weak_l2cvalue"] }
 smashline = { git = "https://github.com/HDR-Development/smashline" }
-ninput = { git = "https://github.com/ultimate-research/ninput" }
+ninput = { git = "https://github.com/jam1garner/ninput" }
 
 [profile.release]
 lto = true
