@@ -7,10 +7,10 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-skyline = "0.2.0"
-smash = { git = "https://github.com/blu-dev/skyline-smash.git", branch = "main" }
-smashline = { git = "https://github.com/blu-dev/smashline.git", branch = "main" }
-ninput = "0.2.0"
+skyline = { git = "https://github.com/ultimate-research/skyline-rs" }
+skyline_smash = { git = "https://github.com/ultimate-research/skyline-smash", features = ["weak_l2cvalue"] }
+smashline = { git = "https://github.com/HDR-Development/smashline" }
+ninput = { git = "https://github.com" }
 
 [profile.release]
 lto = true
