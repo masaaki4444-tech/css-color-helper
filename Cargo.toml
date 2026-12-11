@@ -1,0 +1,16 @@
+[package]
+name = "css_color_helper"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+skyline = "0.2.0"
+smash = { git = "https://github.com", branch = "main" }
+smashline = { git = "https://github.com", branch = "main" }
+ninput = "0.2.0"
+
+[profile.release]
+lto = true
