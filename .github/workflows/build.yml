@@ -27,6 +27,8 @@ jobs:
 
       - name: Build NRO plugin
         run: |
+          cargo +stable generate-lockfile
+          cargo +stable update -p indexmap --precise 2.2.6
           cargo build --release --target aarch64-skyline-switch.json -Z build-std=core,alloc,std,panic_abort
           cargo skyline package --release --target aarch64-skyline-switch.json
 
