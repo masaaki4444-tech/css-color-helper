@@ -29,6 +29,7 @@ jobs:
         run: |
           cargo +stable generate-lockfile
           cargo +stable update -p indexmap --precise 2.2.6
+          cargo +stable update -p uuid --precise 1.8.0
           cargo +stable update -p getrandom --precise 0.2.15
           sed -i 's/version = 4/version = 3/' Cargo.lock
           cargo build --release --target aarch64-skyline-switch.json -Z build-std=core,alloc,std,panic_abort
