@@ -25,10 +25,11 @@ jobs:
         run: cargo install cargo-skyline
 
       - name: Build NRO plugin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           rustup default nightly-2023-08-01
-          cargo skyline update-std
-          cargo skyline build --release
+          yes | cargo skyline build --release
 
       - name: Upload NRO artifact
         uses: actions/upload-artifact@v4
