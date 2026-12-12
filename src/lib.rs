@@ -1,10 +1,10 @@
 #![feature(proc_macro_hygiene)]
 
 use std::sync::atomic::{AtomicU8, AtomicBool, Ordering};
-use smash::app::{self, lua_bind::*};
+use smash::app::lua_bind::*;
 use smash::lib::lua_const::*;
 use smashline::*;
-use ninput::{NpadButton, NpadId};
+use skyline::nn::hid::{NpadButton, NpadId, NpadHandheldState, GetNpadStates};
 
 static LAST_SKIN: [AtomicU8; 8] = [
     AtomicU8::new(255), AtomicU8::new(255), AtomicU8::new(255), AtomicU8::new(255),
@@ -16,6 +16,8 @@ static RESTORE_FLAG: [AtomicBool; 8] = [
     AtomicBool::new(false), AtomicBool::new(false), AtomicBool::new(false), AtomicBool::new(false),
 ];
 
+static IN_BATTLE: AtomicBool = AtomicBool::new(false);
+
 static R_QUEUE: [AtomicU8; 8] = [
     AtomicU8::new(0), AtomicU8::new(0), AtomicU8::new(0), AtomicU8::new(0),
     AtomicU8::new(0), AtomicU8::new(0), AtomicU8::new(0), AtomicU8::new(0),
@@ -23,9 +25,10 @@ static R_QUEUE: [AtomicU8; 8] = [
 
 static mut LAST_PAD: [u64; 8] = [0; 8];
 
-#[fighter_frame_callback]
+#[smashline::main_frame]
 fn record_skin(fighter: &mut L2CFighterCommon) {
     unsafe {
+        IN_BATTLE.store(true, Ordering::Relaxed);
         let slot = WorkModule::get_int(
             fighter.module_accessor,
             *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID,
@@ -43,16 +46,16 @@ fn record_skin(fighter: &mut L2CFighterCommon) {
     }
 }
 
-#[skyline::hook(replace = ninput::nn_hid_get_npad_states)]
+#[skyline::hook(replace = GetNpadStates)]
 unsafe fn pad_hook(
-    out_states: *mut ninput::NpadHandheldState,
+    out_states: *mut NpadHandheldState,
     count: i32,
     id: &NpadId,
 ) -> i32 {
     let res = original!()(out_states, count, id);
 
     if res > 0 && !out_states.is_null() {
-        let p = match id {
+        let p = match *id {
             NpadId::No1 => 0,
             NpadId::No2 => 1,
             NpadId::No3 => 2,
@@ -65,11 +68,11 @@ unsafe fn pad_hook(
         };
 
         let st = &mut *out_states;
-        let now = st.buttons;
+        let now = st.Buttons;
         let edge = now & !LAST_PAD[p];
         LAST_PAD[p] = now;
 
-        if !app::sv_system::fight_manager().is_null() {
+        if IN_BATTLE.swap(false, Ordering::Relaxed) {
             return res;
         }
 
@@ -92,9 +95,9 @@ unsafe fn pad_hook(
             let saved = LAST_SKIN[p].load(Ordering::Relaxed);
             let pulses = if saved != 255 { saved * 2 } else { rem };
             if rem <= pulses && rem % 2 == 0 {
-                st.buttons |= NpadButton::R.bits();
+                st.Buttons |= NpadButton::R.bits();
             } else {
-                st.buttons &= !NpadButton::R.bits();
+                st.Buttons &= !NpadButton::R.bits();
             }
             R_QUEUE[p].store(rem - 1, Ordering::Relaxed);
         }
@@ -105,6 +108,8 @@ unsafe fn pad_hook(
 
 #[skyline::main(name = "css_color_helper")]
 pub fn main() {
-    install_agent_frame_callbacks!(record_skin);
+    Agent::new("fighter")
+        .on_line(Main, record_skin)
+        .install();
     skyline::install_hook!(pad_hook);
 }
